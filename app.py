@@ -96,6 +96,12 @@ def analyze_query(smiles):
 
 
 st.title("구조 유사 기반 화학물질 대체 추천")
+st.info(
+    "이 도구는 대체 후보를 탐색하는 데 도움을 주기 위한 것이며 안전성을 보장하지 않습니다. "
+    "유해성 점수는 Tox21의 12개 시험 결과(실측 또는 예측)의 평균이라서, 발암성 같은 "
+    "더 넓은 유해성은 반영하지 않습니다. 점수가 0에 가까워도 안전하다는 뜻이 아니며"
+    "(예: 벤젠), 실제 대체 전에는 별도의 안전성 검토가 필요합니다."
+)
 
 tab1, tab2 = st.tabs(["SMILES 직접 입력", "목록에서 선택"])
 query_smiles = None
@@ -182,7 +188,7 @@ if query_smiles:
         c1, c2, c3 = st.columns(3)
         c1.metric("녹는점 예측 (mp)", f"{result['mp']:.1f} ºC", result["mp_source"])
         c2.metric("끓는점 예측 (bp)", f"{result['bp']:.1f} ºC", result["bp_source"])
-        c3.metric("유해성 점수 (낮을수록 안전)", f"{result['hazard_score']:.3f}",
+        c3.metric("유해성 점수 (Tox21 12개 평균, 낮을수록 낮음)",f"{result['hazard_score']:.3f}",
                    "DB에 있음" if result["in_master"] else "예측값")
 
         query_vec = np.concatenate([result["fp"], result["sim_desc"] * alpha]).reshape(1, -1)
@@ -214,7 +220,7 @@ if query_smiles:
 
         candidates = candidates.sort_values("similarity", ascending=False).head(top_k)
 
-        st.subheader(f"더 안전한 대체 후보 ({len(candidates)}개)")
+        st.subheader(f"유해성 점수가 더 낮은 대체 후보 ({len(candidates)}개)")
         if len(candidates) == 0:
             st.info("입력 물질보다 유해성이 낮으면서 구조가 유사한 후보를 찾지 못했습니다.")
         else:
